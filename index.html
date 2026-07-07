@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>夏フェス系ガールズロック テンプレ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --bg:#0e1a0e;--card:#121f12;--border:#1e3320;
+    --accent:#6edb6e;--accent2:#ffd84d;--accent3:#ff7043;
+    --text:#eaf5ea;--muted:#4a6b4a;
+    --rhy:#6edb6e;--bass:#ffd84d;--g3:#ff7043;--g5:#c77dff;--mel:#5b8dee;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;min-height:100vh;}
+
+  .hero{text-align:center;padding:40px 16px 28px;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(110,219,110,.22) 0%,transparent 65%);pointer-events:none;}
+  .hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.4rem,7vw,4.2rem);line-height:1;margin-bottom:6px;position:relative;z-index:1;
+    background:linear-gradient(135deg,#6edb6e 0%,#ffd84d 60%,#ff7043 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .hero-sub{font-family:'DM Mono',monospace;font-size:.63rem;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;position:relative;z-index:1;}
+
+  .con{max-width:960px;margin:0 auto;padding:0 12px 56px;}
+
+  .config{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:20px 0 0;}
+  .cfg{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:9px;text-align:center;}
+  .cfg-l{font-family:'DM Mono',monospace;font-size:.52rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;}
+  .cfg-v{font-family:'DM Mono',monospace;font-size:.88rem;color:var(--accent2);font-weight:500;}
+
+  /* DAWビュー全体 */
+  .daw{margin:24px 0 0;display:flex;flex-direction:column;gap:2px;}
+
+  /* セクションブロック */
+  .sec-block{display:flex;flex-direction:column;gap:2px;margin-bottom:10px;}
+  .sec-title-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px 6px 0 0;font-family:'Bebas Neue',sans-serif;font-size:.9rem;letter-spacing:.08em;}
+  .sec-title-bar.a{background:rgba(110,219,110,.15);color:var(--accent);border:1px solid rgba(110,219,110,.3);border-bottom:none;}
+  .sec-title-bar.b{background:rgba(255,216,77,.1);color:var(--accent2);border:1px solid rgba(255,216,77,.25);border-bottom:none;}
+  .sec-title-bar.c{background:rgba(255,112,67,.12);color:var(--accent3);border:1px solid rgba(255,112,67,.3);border-bottom:none;}
+  .sec-bars-label{font-family:'DM Mono',monospace;font-size:.6rem;opacity:.7;font-style:normal;}
+
+  /* トラック行 */
+  .track-row{display:grid;grid-template-columns:80px 1fr;gap:2px;}
+  .track-name{display:flex;align-items:center;justify-content:flex-end;padding:0 8px 0 0;font-family:'DM Mono',monospace;font-size:.6rem;font-weight:700;text-align:right;line-height:1.3;}
+  .track-name.rhy{color:var(--rhy);}
+  .track-name.bass{color:var(--bass);}
+  .track-name.g3{color:var(--g3);}
+  .track-name.g5{color:var(--g5);}
+  .track-name.mel{color:var(--mel);}
+
+  /* リージョン（横一列） */
+  .region{display:grid;gap:2px;border-radius:4px;padding:3px;}
+  .region.rhy{background:rgba(110,219,110,.08);border:1px solid rgba(110,219,110,.22);}
+  .region.bass{background:rgba(255,216,77,.07);border:1px solid rgba(255,216,77,.22);}
+  .region.g3{background:rgba(255,112,67,.07);border:1px solid rgba(255,112,67,.22);}
+  .region.g5{background:rgba(199,125,255,.07);border:1px solid rgba(199,125,255,.22);}
+  .region.mel{background:rgba(91,141,238,.07);border:1px solid rgba(91,141,238,.22);}
+  .region.empty{background:rgba(255,255,255,.02);border:1px dashed rgba(255,255,255,.06);}
+
+  /* 小節カラム群（grid-template-columnsはJS or inline で設定） */
+  .cols{display:contents;}
+
+  /* 1小節カラム */
+  .measure{display:flex;flex-direction:column;gap:2px;}
+
+  /* コードラベル（一番上） */
+  .chord-label{text-align:center;font-family:'DM Mono',monospace;font-size:.7rem;font-weight:700;padding:4px 2px;border-radius:3px;}
+  .chord-label.a{color:var(--accent);background:rgba(110,219,110,.15);}
+  .chord-label.b{color:var(--accent2);background:rgba(255,216,77,.12);}
+  .chord-label.c{color:var(--accent3);background:rgba(255,112,67,.14);}
+
+  /* 音符セル */
+  .note-cell{text-align:center;font-family:'DM Mono',monospace;font-size:.7rem;font-weight:500;padding:5px 2px;border-radius:3px;border:1px solid;}
+  .note-cell.rhy{color:var(--rhy);border-color:rgba(110,219,110,.3);background:rgba(110,219,110,.12);}
+  .note-cell.bass{color:var(--bass);border-color:rgba(255,216,77,.3);background:rgba(255,216,77,.1);}
+  .note-cell.g3{color:var(--g3);border-color:rgba(255,112,67,.3);background:rgba(255,112,67,.1);}
+  .note-cell.g5{color:var(--g5);border-color:rgba(199,125,255,.3);background:rgba(199,125,255,.1);}
+  .note-cell.mel{color:var(--mel);border-color:rgba(91,141,238,.3);background:rgba(91,141,238,.1);}
+  .note-cell.empty{color:var(--muted);border-color:transparent;background:transparent;font-size:.55rem;}
+
+  /* ビートグリッド */
+  .beat-grid{background:rgba(110,219,110,.05);border:1px solid rgba(110,219,110,.2);border-radius:4px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;}
+  .beat-nums{display:grid;grid-template-columns:36px repeat(16,1fr);gap:2px;margin-bottom:1px;}
+  .bn{height:12px;text-align:center;font-family:'DM Mono',monospace;font-size:.45rem;color:var(--muted);}
+  .bn.s{color:var(--rhy);font-weight:700;}
+  .beat-row{display:grid;grid-template-columns:36px repeat(16,1fr);gap:2px;align-items:center;}
+  .bi{font-family:'DM Mono',monospace;font-size:.52rem;color:var(--muted);text-align:right;padding-right:3px;}
+  .b{height:18px;border-radius:2px;border:1px solid var(--border);}
+  .b.k{background:rgba(110,219,110,.4);border-color:var(--rhy);}
+  .b.s{background:rgba(255,216,77,.35);border-color:var(--accent2);}
+  .b.h{background:rgba(199,125,255,.18);border-color:rgba(199,125,255,.3);}
+  .b.ho{background:rgba(199,125,255,.45);border-color:var(--g5);}
+  .b.cr{background:rgba(255,112,67,.4);border-color:var(--accent3);}
+  .b.fill{background:rgba(255,216,77,.5);border-color:var(--accent2);border-style:dashed;}
+
+  /* 凡例 */
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0;padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:6px;}
+  .leg{display:flex;align-items:center;gap:5px;font-family:'DM Mono',monospace;font-size:.6rem;}
+  .leg-dot{width:9px;height:9px;border-radius:2px;}
+  .leg-dot.rhy{background:var(--rhy);}
+  .leg-dot.bass{background:var(--bass);}
+  .leg-dot.g3{background:var(--g3);}
+  .leg-dot.g5{background:var(--g5);}
+  .leg-dot.mel{background:var(--mel);}
+
+  .footer{text-align:center;padding:20px;color:var(--muted);font-size:.65rem;border-top:1px solid var(--border);margin-top:24px;font-family:'DM Mono',monospace;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>夏フェス系<br>ガールズロック</h1>
+  <div class="hero-sub">A（8小節）→ B（8小節）→ C（8小節）／ 汎用DAW対応</div>
+</div>
+
+<div class="con">
+
+  <div class="config">
+    <div class="cfg"><div class="cfg-l">BPM</div><div class="cfg-v">160</div></div>
+    <div class="cfg"><div class="cfg-l">Key</div><div class="cfg-v">A minor</div></div>
+    <div class="cfg"><div class="cfg-l">拍子</div><div class="cfg-v">4 / 4</div></div>
+    <div class="cfg"><div class="cfg-l">トラック</div><div class="cfg-v">5本</div></div>
+  </div>
+
+  <div class="daw">
+
+    <!-- ══════ A セクション ══════ -->
+    <div class="sec-block">
+      <div class="sec-title-bar a">A <span class="sec-bars-label">8小節（4小節 × 2回）</span></div>
+
+      <!-- コード行 -->
+      <div class="track-row">
+        <div class="track-name" style="color:var(--muted);">コード</div>
+        <div class="region" style="background:transparent;border-color:transparent;">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+            <div class="chord-label a">Am</div>
+            <div class="chord-label a">F</div>
+            <div class="chord-label a">C</div>
+            <div class="chord-label a">G</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ドラム -->
+      <div class="track-row">
+        <div class="track-name rhy">🥁<br>ドラム</div>
+        <div class="beat-grid" style="flex:1;">
+          <div class="beat-nums">
+            <div></div>
+            <div class="bn s">1</div><div class="bn">e</div><div class="bn">+</div><div class="bn">a</div>
+            <div class="bn s">2</div><div class="bn">e</div><div class="bn">+</div><div class="bn">a</div>
+            <div class="bn s">3</div><div class="bn">e</div><div class="bn">+</div><div class="bn">a</div>
+            <div class="bn s">4</div><div class="bn">e</div><div class="bn">+</div><div class="bn">a</div>
+          </div>
+          <div class="beat-row">
+            <div class="bi">Crash</div>
+            <div class="b cr"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+          </div>
+          <div class="beat-row">
+            <div class="bi">HH</div>
+            <div class="b h"></div><div class="b"></div><div class="b h"></div><div class="b"></div>
+            <div class="b ho"></div><div class="b"></div><div class="b h"></div><div class="b"></div>
+            <div class="b h"></div><div class="b"></div><div class="b h"></div><div class="b"></div>
+            <div class="b ho"></div><div class="b"></div><div class="b h"></div><div class="b"></div>
+          </div>
+          <div class="beat-row">
+            <div class="bi">Snare</div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b s"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b s"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+          </div>
+          <div class="beat-row">
+            <div class="bi">Kick</div>
+            <div class="b k"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b k"></div><div class="b"></div>
+            <div class="b k"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b k"></div><div class="b"></div><div class="b"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ベース -->
+      <div class="track-row">
+        <div class="track-name bass">🎸<br>ベース</div>
+        <div class="region bass" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <div class="note-cell bass">A2<br><span style="font-size:.5rem;opacity:.6;">4分音符</span></div>
+          <div class="note-cell bass">F2<br><span style="font-size:.5rem;opacity:.6;">4分音符</span></div>
+          <div class="note-cell bass">C3<br><span style="font-size:.5rem;opacity:.6;">4分音符</span></div>
+          <div class="note-cell bass">G2<br><span style="font-size:.5rem;opacity:.6;">4分音符</span></div>
+        </div>
+      </div>
+
+      <!-- ギター1 -->
+      <div class="track-row">
+        <div class="track-name g3">🎸<br>ギター1<br><span style="font-size:.5rem;font-weight:400;">3度/Pan L</span></div>
+        <div class="region empty" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <div class="note-cell empty">—</div>
+          <div class="note-cell empty">—</div>
+          <div class="note-cell empty">—</div>
+          <div class="note-cell empty">—</div>
+        </div>
+      </div>
+
+      <!-- ギター2 -->
+      <div class="track-row">
+        <div class="track-name g5">🎸<br>ギター2<br><span style="font-size:.5rem;font-weight:400;">5度/Pan R</span></div>
+        <div class="region empty" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <div class="note-cell empty">—</div>
+          <div class="note-cell empty">—</div>
+          <div class="note-cell empty">—</div>
+          <div class="note-cell empty">—</div>
+        </div>
+      </div>
+
+      <!-- メロ -->
+      <div class="track-row">
+        <div class="track-name mel">🎤<br>メロ</div>
+        <div class="region empty" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <div class="note-cell empty">—</div>
+          <div class="note-cell empty">—</div>
+          <div class="note-cell empty">—</div>
+          <div class="note-cell empty">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ B セクション ══════ -->
+    <div class="sec-block">
+      <div class="sec-title-bar b">B <span class="sec-bars-label">8小節（4小節 × 2回）</span></div>
+
+      <!-- コード行 -->
+      <div class="track-row">
+        <div class="track-name" style="color:var(--muted);">コード</div>
+        <div class="region" style="background:transparent;border-color:transparent;">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+            <div class="chord-label b">F</div>
+            <div class="chord-label b">G</div>
+            <div class="chord-label b">Am</div>
+            <div class="chord-label b">E</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ドラム（B最終小節にフィル） -->
+      <div class="track-row">
+        <div class="track-name rhy">🥁<br>ドラム</div>
+        <div class="beat-grid" style="flex:1;">
+          <div class="beat-nums">
+            <div></div>
+            <div class="bn s">1</div><div class="bn">e</div><div class="bn">+</div><div class="bn">a</div>
+            <div class="bn s">2</div><div class="bn">e</div><div class="bn">+</div><div class="bn">a</div>
+            <div class="bn s">3</div><div class="bn">e</div><div class="bn">+</div><div class="bn">a</div>
+            <div class="bn s">4</div><div class="bn">e</div><div class="bn">+</div><div class="bn">a</div>
+          </div>
+          <div class="beat-row">
+            <div class="bi">HH</div>
+            <div class="b h"></div><div class="b"></div><div class="b h"></div><div class="b"></div>
+            <div class="b ho"></div><div class="b"></div><div class="b h"></div><div class="b"></div>
+            <div class="b h"></div><div class="b"></div><div class="b h"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+          </div>
+          <div class="beat-row">
+            <div class="bi">Snare</div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b s"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b s"></div><div class="b fill"></div><div class="b fill"></div><div class="b fill"></div>
+          </div>
+          <div class="beat-row">
+            <div class="bi">Kick</div>
+            <div class="b k"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b k"></div><div class="b"></div>
+            <div class="b k"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+          </div>
+          <div style="font-family:'DM Mono',monospace;font-size:.52rem;color:var(--accent2);margin-top:2px;">↑ 4拍目にフィル → Cセクション頭のCrashへつなぐ</div>
+        </div>
+      </div>
+
+      <!-- ベース -->
+      <div class="track-row">
+        <div class="track-name bass">🎸<br>ベース</div>
+        <div class="region bass" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <div class="note-cell bass">F2<br><span style="font-size:.5rem;opacity:.6;">4分音符</span></div>
+          <div class="note-cell bass">G2<br><span style="font-size:.5rem;opacity:.6;">4分音符</span></div>
+          <div class="note-cell bass">A2<br><span style="font-size:.5rem;opacity:.6;">4分音符</span></div>
+          <div class="note-cell bass">E2<br><span style="font-size:.5rem;opacity:.6;">4分音符</span></div>
+        </div>
+      </div>
+
+      <!-- ギター1 -->
+      <div class="track-row">
+        <div class="track-name g3">🎸<br>ギター1<br><span style="font-size:.5rem;font-weight:400;">3度/Pan L</span></div>
+        <div class="region g3" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <div class="note-cell g3">A3<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+          <div class="note-cell g3">B3<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+          <div class="note-cell g3">C4<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+          <div class="note-cell g3">G#3<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+        </div>
+      </div>
+
+      <!-- ギター2 -->
+      <div class="track-row">
+        <div class="track-name g5">🎸<br>ギター2<br><span style="font-size:.5rem;font-weight:400;">5度/Pan R</span></div>
+        <div class="region g5" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <div class="note-cell g5">C4<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+          <div class="note-cell g5">D4<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+          <div class="note-cell g5">E4<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+          <div class="note-cell g5">B3<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+        </div>
+      </div>
+
+      <!-- メロ -->
+      <div class="track-row">
+        <div class="track-name mel">🎤<br>メロ</div>
+        <div class="region empty" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <div class="note-cell empty">—</div>
+          <div class="note-cell empty">—</div>
+          <div class="note-cell empty">—</div>
+          <div class="note-cell empty">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ C セクション ══════ -->
+    <div class="sec-block">
+      <div class="sec-title-bar c">C <span class="sec-bars-label">8小節（4小節 × 2回）</span></div>
+
+      <!-- コード行 -->
+      <div class="track-row">
+        <div class="track-name" style="color:var(--muted);">コード</div>
+        <div class="region" style="background:transparent;border-color:transparent;">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+            <div class="chord-label c">C</div>
+            <div class="chord-label c">G</div>
+            <div class="chord-label c">Am</div>
+            <div class="chord-label c">F</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ドラム（Crash入り・フル） -->
+      <div class="track-row">
+        <div class="track-name rhy">🥁<br>ドラム</div>
+        <div class="beat-grid" style="flex:1;">
+          <div class="beat-nums">
+            <div></div>
+            <div class="bn s">1</div><div class="bn">e</div><div class="bn">+</div><div class="bn">a</div>
+            <div class="bn s">2</div><div class="bn">e</div><div class="bn">+</div><div class="bn">a</div>
+            <div class="bn s">3</div><div class="bn">e</div><div class="bn">+</div><div class="bn">a</div>
+            <div class="bn s">4</div><div class="bn">e</div><div class="bn">+</div><div class="bn">a</div>
+          </div>
+          <div class="beat-row">
+            <div class="bi">Crash</div>
+            <div class="b cr"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+          </div>
+          <div class="beat-row">
+            <div class="bi">HH</div>
+            <div class="b h"></div><div class="b"></div><div class="b h"></div><div class="b"></div>
+            <div class="b ho"></div><div class="b"></div><div class="b h"></div><div class="b"></div>
+            <div class="b h"></div><div class="b"></div><div class="b h"></div><div class="b"></div>
+            <div class="b ho"></div><div class="b"></div><div class="b h"></div><div class="b"></div>
+          </div>
+          <div class="beat-row">
+            <div class="bi">Snare</div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b s"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b s"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+          </div>
+          <div class="beat-row">
+            <div class="bi">Kick</div>
+            <div class="b k"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b"></div><div class="b k"></div><div class="b"></div>
+            <div class="b k"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+            <div class="b"></div><div class="b k"></div><div class="b"></div><div class="b"></div>
+          </div>
+          <div style="font-family:'DM Mono',monospace;font-size:.52rem;color:var(--accent3);margin-top:2px;">↑ 1拍目にCrash。Bのフィルから直接ここへ</div>
+        </div>
+      </div>
+
+      <!-- ベース -->
+      <div class="track-row">
+        <div class="track-name bass">🎸<br>ベース</div>
+        <div class="region bass" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <div class="note-cell bass">C3<br><span style="font-size:.5rem;opacity:.6;">4分音符</span></div>
+          <div class="note-cell bass">G2<br><span style="font-size:.5rem;opacity:.6;">4分音符</span></div>
+          <div class="note-cell bass">A2<br><span style="font-size:.5rem;opacity:.6;">4分音符</span></div>
+          <div class="note-cell bass">F2<br><span style="font-size:.5rem;opacity:.6;">4分音符</span></div>
+        </div>
+      </div>
+
+      <!-- ギター1 -->
+      <div class="track-row">
+        <div class="track-name g3">🎸<br>ギター1<br><span style="font-size:.5rem;font-weight:400;">3度/Pan L</span></div>
+        <div class="region g3" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <div class="note-cell g3">E3<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+          <div class="note-cell g3">B3<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+          <div class="note-cell g3">C4<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+          <div class="note-cell g3">A3<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+        </div>
+      </div>
+
+      <!-- ギター2 -->
+      <div class="track-row">
+        <div class="track-name g5">🎸<br>ギター2<br><span style="font-size:.5rem;font-weight:400;">5度/Pan R</span></div>
+        <div class="region g5" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <div class="note-cell g5">G3<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+          <div class="note-cell g5">D4<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+          <div class="note-cell g5">E4<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+          <div class="note-cell g5">C4<br><span style="font-size:.5rem;opacity:.6;">8分音符</span></div>
+        </div>
+      </div>
+
+      <!-- メロ -->
+      <div class="track-row">
+        <div class="track-name mel">🎤<br>メロ</div>
+        <div class="region mel" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <div class="note-cell mel" style="grid-column:1/-1;font-size:.68rem;">A B C D E F G の音で自由に（高音域・A4〜A5）</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 凡例 -->
+  <div class="legend">
+    <div class="leg"><div class="leg-dot rhy"></div>ドラム</div>
+    <div class="leg"><div class="leg-dot bass"></div>ベース（ルート・4分音符）</div>
+    <div class="leg"><div class="leg-dot g3"></div>ギター1（3度・8分・Pan L）</div>
+    <div class="leg"><div class="leg-dot g5"></div>ギター2（5度・8分・Pan R）</div>
+    <div class="leg"><div class="leg-dot mel"></div>メロディー（高音域）</div>
+  </div>
+
+</div>
+<div class="footer">夏フェス系ガールズロック ｜ 汎用DAW対応</div>
+</body>
+</html>
